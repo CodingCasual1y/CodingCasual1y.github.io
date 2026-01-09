@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars Explorer Trivia</title>
+    <style>
+        :root {
+            --mars-red: #E25D48;
+            --mars-dark: #8C2F23;
+            --space-bg: #0B0E14;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --text-color: #ffffff;
+            --accent-green: #4CAF50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--space-bg);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(226, 93, 72, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(76, 175, 80, 0.05) 0%, transparent 40%);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Container with Glassmorphism */
+        .quiz-container {
+            max-width: 700px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-in;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--mars-red);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(226, 93, 72, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 40px;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: transform 0.2s;
+            border-left: 4px solid var(--mars-red);
+        }
+
+        .question-card:hover {
+            transform: translateX(5px);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Options styling */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .option-label:hover {
+            background: rgba(226, 93, 72, 0.2);
+            border-color: var(--mars-red);
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--mars-red);
+            transform: scale(1.2);
+        }
+
+        /* Button Styling */
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--mars-dark), var(--mars-red));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(226, 93, 72, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(226, 93, 72, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Results Section */
+        #result-area {
+            display: none; /* Hidden by default */
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 15px;
+            border: 1px solid var(--accent-green);
+            animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .score-display {
+            font-size: 2rem;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .feedback-text {
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Helper classes for JS grading */
+        .correct-answer {
+            background-color: rgba(76, 175, 80, 0.3) !important;
+            border-color: var(--accent-green) !important;
+        }
+
+        .incorrect-answer {
+            background-color: rgba(226, 93, 72, 0.3) !important;
+            border-color: var(--mars-red) !important;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 { font-size: 2rem; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>🚀 Mars Explorer</h1>
+        <p class="subtitle">Test your knowledge of the Red Planet! Answer all 10 questions below.</p>
+
+        <form id="quiz-form">
+            <!-- Questions will be injected here by JavaScript -->
+            <div id="questions-wrapper"></div>
+
+            <div class="btn-container">
+                <button type="button" id="submit-btn" onclick="calculateScore()">Submit Answers</button>
+                <button type="button" id="retry-btn" onclick="location.reload()" style="display:none;">Play Again</button>
+            </div>
+        </form>
+
+        <div id="result-area">
+            <div class="score-display" id="score-text"></div>
+            <p class="feedback-text" id="feedback-msg"></p>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------
+        // DATA: Customizable Questions Array
+        // ---------------------------------------------------------
+        const quizData = [
+            {
+                id: 1,
+                question: "What is the common nickname for Mars?",
+                options: ["The Blue Planet", "The Red Planet", "The Giant", "The Ringed World"],
+                answer: "The Red Planet"
+            },
+            {
+                id: 2,
+                question: "Which Roman god is Mars named after?",
+                options: ["God of War", "God of Sea", "God of Sky", "God of Love"],
+                answer: "God of War"
+            },
+            {
+                id: 3,
+                question: "How many moons does Mars have?",
+                options: ["1", "2", "4", "0"],
+                answer: "2"
+            },
+            {
+                id: 4,
+                question: "What is the name of the largest volcano on Mars?",
+                options: ["Everest", "Mauna Kea", "Olympus Mons", "Vesuvius"],
+                answer: "Olympus Mons"
+            },
+            {
+                id: 5,
+                question: "What is the main component of Mars' atmosphere?",
+                options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                answer: "Carbon Dioxide"
+            },
+            {
+                id: 6,
+                question: "Which NASA rover landed on Mars in 2021?",
+                options: ["Spirit", "Opportunity", "Perseverance", "Voyager"],
+                answer: "Perseverance"
+            },
+            {
+                id: 7,
+                question: "Is a day on Mars longer or shorter than a day on Earth?",
+                options: ["Slightly longer", "Much shorter", "Exactly the same", "Much longer"],
+                answer: "Slightly longer"
+            },
+            {
+                id: 8,
+                question: "What color is the Martian sunset?",
+                options: ["Red", "Blue", "Green", "Yellow"],
+                answer: "Blue"
+            },
+            {
+                id: 9,
+                question: "Which position is Mars from the Sun?",
+                options: ["2nd", "3rd", "4th", "5th"],
+                answer: "4th"
+            },
+            {
+                id: 10,
+                question: "Does Mars have polar ice caps?",
+                options: ["Yes", "No", "Only at the North Pole", "Only at the South Pole"],
+                answer: "Yes"
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // LOGIC: Generate Quiz & Calculate Score
+        // ---------------------------------------------------------
+        
+        const wrapper = document.getElementById('questions-wrapper');
+
+        // Render questions to HTML
+        quizData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.classList.add('question-card');
+            
+            // Question Title
+            const qTitle = document.createElement('div');
+            qTitle.classList.add('question-text');
+            qTitle.innerText = `${index + 1}. ${item.question}`;
+            card.appendChild(qTitle);
+
+            // Options Grid
+            const grid = document.createElement('div');
+            grid.classList.add('options-grid');
+
+            item.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.classList.add('option-label');
+                label.id = `label-${item.id}-${opt}`; // Unique ID for coloring later
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `q${item.id}`;
+                input.value = opt;
+
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(opt));
+                grid.appendChild(label);
+            });
+
+            card.appendChild(grid);
+            wrapper.appendChild(card);
+        });
+
+        function calculateScore() {
+            let score = 0;
+            const total = quizData.length;
+
+            quizData.forEach(item => {
+                // Get user selection
+                const selector = `input[name="q${item.id}"]:checked`;
+                const userSelection = document.querySelector(selector);
+                
+                // Logic to color codes
+                // 1. Reset all backgrounds for this question
+                item.options.forEach(opt => {
+                    const lbl = document.getElementById(`label-${item.id}-${opt}`);
+                    lbl.classList.remove('correct-answer', 'incorrect-answer');
+                });
+
+                // 2. Highlight the CORRECT answer (always show this)
+                const correctLbl = document.getElementById(`label-${item.id}-${item.answer}`);
+                if(correctLbl) correctLbl.classList.add('correct-answer');
+
+                // 3. Check user input
+                if (userSelection) {
+                    if (userSelection.value === item.answer) {
+                        score++;
+                    } else {
+                        // Highlight their WRONG choice
+                        const wrongLbl = document.getElementById(`label-${item.id}-${userSelection.value}`);
+                        wrongLbl.classList.add('incorrect-answer');
+                    }
+                }
+            });
+
+            // Display Results
+            const resultArea = document.getElementById('result-area');
+            const scoreText = document.getElementById('score-text');
+            const feedbackMsg = document.getElementById('feedback-msg');
+
+            resultArea.style.display = 'block';
+            scoreText.innerHTML = `You scored ${score} / ${total}`;
+
+            // Custom feedback based on score
+            if (score === 10) {
+                feedbackMsg.innerText = "🌟 Amazing! You are a true Martian expert!";
+            } else if (score >= 7) {
+                feedbackMsg.innerText = "🚀 Great job! You know your space facts.";
+            } else {
+                feedbackMsg.innerText = "☄️ Good effort! Keep exploring the cosmos.";
+            }
+
+            // Swap buttons
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('retry-btn').style.display = 'inline-block';
+            
+            // Scroll to bottom
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
